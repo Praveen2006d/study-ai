@@ -34,6 +34,8 @@ body{background:#f3f1fb;color:#1f1d3a;min-height:100vh}
 .soc.google{border:1.5px solid #e8a9a0;color:#c0392b}
 .soc.facebook{border:1.5px solid #b9c3de;color:#2d3e72}
 .soc .g{color:#ea4335;font-size:16px}.soc .f{color:#1877f2;font-size:16px}
+.gwrap{flex:1;display:flex;justify-content:center;align-items:center}
+.gwrap .soc{width:100%}
 .lg-art svg{width:100%;height:auto;display:block}
 
 /* ================= SIDEBAR ================= */
