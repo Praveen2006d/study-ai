@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>StudyAI - AI-Powered Study Assistant</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ============ LOGIN / REGISTER ============ -->
+  <div id="authScreen" class="lg-page hidden">
+    <div class="lg-panel">
+
+      <div class="lg-card">
+        <h2 id="authTitle">Login</h2>
+        <p class="lg-switch"><span id="authSwitchText">Doesn't have an account yet?</span>
+          <a href="#" id="switchLink">Sign Up</a></p>
+
+        <div id="nameWrap" class="hidden">
+          <label>Full Name</label>
+          <input id="regName" placeholder="Your name" />
+        </div>
+
+        <label>Email Address</label>
+        <input id="authEmail" type="email" placeholder="you@example.com" />
+
+        <div class="lg-labelrow"><label>Password</label><a href="#" id="forgotLink">Forgot Password?</a></div>
+        <input id="authPass" type="password" placeholder="Enter 6 character or more" />
+
+        <label class="lg-remember"><input type="checkbox" id="rememberMe" checked /> Remember me</label>
+
+        <button class="lg-btn" id="authBtn">LOGIN</button>
+        <div class="lg-msg" id="authErr"></div>
+
+        <div class="lg-or"><span>or login with</span></div>
+        <div class="lg-social">
+          <button type="button" class="soc google" id="googleBtn"><b class="g">G</b> Google</button>
+          <button type="button" class="soc facebook" id="fbBtn"><b class="f">f</b> Facebook</button>
+        </div>
+      </div>
+
+      <div class="lg-art">
+        <svg viewBox="0 0 580 380" xmlns="http://www.w3.org/2000/svg">
+          <!-- floating icons -->
+          <circle cx="300" cy="42" r="15" fill="#ff8a3d"/><text x="293" y="48" font-size="15">🔒</text>
+          <circle cx="345" cy="22" r="17" fill="#fbd0e0"/><text x="336" y="29" font-size="16">✉️</text>
+          <circle cx="395" cy="12" r="11" fill="#5fcf3a"/><text x="390" y="17" font-size="12" fill="#fff">✔</text>
+          <circle cx="428" cy="40" r="13" fill="#2f80ed"/><text x="422" y="46" font-size="13">👤</text>
+          <!-- desk -->
+          <rect x="200" y="232" width="300" height="10" rx="3" fill="#8c6fd6"/>
+          <line x1="235" y1="242" x2="220" y2="345" stroke="#8c6fd6" stroke-width="8"/>
+          <line x1="465" y1="242" x2="480" y2="345" stroke="#8c6fd6" stroke-width="8"/>
+          <!-- monitor -->
+          <rect x="250" y="80" width="200" height="125" rx="8" fill="#f3eafd" stroke="#d7b8f7" stroke-width="5"/>
+          <rect x="262" y="92" width="176" height="95" fill="#efefef"/>
+          <rect x="320" y="98" width="60" height="75" rx="6" fill="#fff"/>
+          <circle cx="350" cy="118" r="9" fill="#e45fd0"/>
+          <rect x="332" y="136" width="36" height="4" rx="2" fill="#ddd"/>
+          <rect x="332" y="146" width="36" height="4" rx="2" fill="#ddd"/>
+          <rect x="340" y="205" width="20" height="27" fill="#d7b8f7"/>
+          <rect x="315" y="228" width="70" height="6" rx="3" fill="#d7b8f7"/>
+          <!-- folders + mug -->
+          <rect x="462" y="168" width="14" height="64" fill="#f5c518"/>
+          <rect x="478" y="168" width="14" height="64" fill="#7a5cf0"/>
+          <rect x="494" y="178" width="14" height="54" fill="#5fcf3a"/>
+          <rect x="415" y="216" width="22" height="16" rx="3" fill="#e0394a"/>
+          <!-- chair -->
+          <rect x="60" y="150" width="60" height="100" rx="8" fill="#c3a6ef"/>
+          <rect x="60" y="245" width="115" height="12" rx="6" fill="#b08ee6"/>
+          <line x1="118" y1="257" x2="118" y2="335" stroke="#b08ee6" stroke-width="6"/>
+          <line x1="85" y1="340" x2="150" y2="340" stroke="#b08ee6" stroke-width="6"/>
+          <!-- woman -->
+          <ellipse cx="135" cy="115" rx="32" ry="55" fill="#3d2a4f"/>
+          <circle cx="152" cy="98" r="22" fill="#3d2a4f"/>
+          <polygon points="118,140 165,135 192,185 245,218 238,232 178,208 162,252 118,252" fill="#a53ce0"/>
+          <rect x="118" y="250" width="110" height="20" rx="8" fill="#6b3b73"/>
+          <rect x="208" y="262" width="22" height="72" fill="#6b3b73"/>
+          <ellipse cx="222" cy="338" rx="28" ry="8" fill="#2a2236"/>
+          <!-- briefcase -->
+          <rect x="285" y="318" width="62" height="36" rx="4" fill="#8fb4ef"/>
+          <path d="M305 318 v-10 h22 v10" fill="none" stroke="#5b7fc9" stroke-width="4"/>
+          <!-- plant -->
+          <ellipse cx="520" cy="290" rx="32" ry="12" transform="rotate(-30 520 290)" fill="#f25fa3"/>
+          <ellipse cx="548" cy="270" rx="12" ry="34" fill="#a07ee0"/>
+          <ellipse cx="568" cy="290" rx="13" ry="26" transform="rotate(25 568 290)" fill="#5b3a8c"/>
+          <polygon points="515,305 575,305 568,355 522,355" fill="#7a3b7e"/>
+        </svg>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ============ MAIN APP ============ -->
+  <div id="appShell" class="hidden">
+    <aside class="sidebar">
+      <div class="logo">🎓<h1>Study<span>AI</span></h1><p>Learn Smarter,<br>Achieve Better</p></div>
+      <nav>
+        <a href="#" data-view="home" class="active">🏠 Home</a>
+        <a href="#" data-view="notes">📄 Notes Summary</a>
+        <a href="#" data-view="quiz">✅ Quiz Generation</a>
+        <a href="#" data-view="concept">💡 Concept Explain</a>
+        <a href="#" data-view="plan">📅 My Study Plan</a>
+        <a href="#" data-view="chat">💬 Chat Assistant</a>
+        <a href="#" data-view="history">🕘 History</a>
+        <a href="#" data-view="settings">⚙️ Settings</a>
+        <a href="#" id="logoutBtn">🚪 Logout</a>
+      </nav>
+      <div class="trophy">🏆<b>You've got this!</b><small>Keep learning...</small></div>
+    </aside>
+
+    <main>
+      <div class="user">👤 <span id="userName"></span></div>
+
+      <!-- HOME -->
+      <section class="view active" id="view-home">
+        <div class="hero">
+          <div>
+            <h2>AI-Powered<br><span>Study Assistant</span></h2>
+            <p>Summarize &nbsp;•&nbsp; Learn &nbsp;•&nbsp; Practice &nbsp;•&nbsp; Plan</p>
+          </div>
+          <div class="robot">🤖</div>
+          <div class="tagline">Your Personal<br>Study Buddy!</div>
+        </div>
+        <div class="tiles">
+          <a href="#" data-view="notes" class="tile t-blue">📄<span>Notes<br>Summarization</span></a>
+          <a href="#" data-view="quiz" class="tile t-purple">✅<span>Quiz<br>Generation</span></a>
+          <a href="#" data-view="concept" class="tile t-orange">💡<span>Concept<br>Explanation</span></a>
+          <a href="#" data-view="plan" class="tile t-teal">🗓️<span>Study Plan<br>Generator</span></a>
+          <a href="#" data-view="chat" class="tile t-lav">💬<span>AI Chat<br>Assistant</span></a>
+        </div>
+      </section>
+
+      <!-- NOTES -->
+      <section class="view" id="view-notes">
+        <div class="card">
+          <h3>📄 Notes Summarization</h3>
+          <label class="drop" for="fileInput">
+            ☁️<br><b id="fileLabel">Upload your notes or PDF</b><br><small>(or paste the text below)</small>
+            <input type="file" id="fileInput" accept=".pdf,.txt,.md" hidden />
+          </label>
+          <textarea id="notesText" rows="6" placeholder="Paste your notes here..."></textarea>
+          <button class="btn center" id="summarizeBtn">Summarize</button>
+          <div class="result" id="summaryOut"><b>✔ Summary Result:</b><div class="body">Your summary will appear here.</div>
+            <button class="copy" id="copyBtn" title="Copy">📋</button></div>
+        </div>
+      </section>
+
+      <!-- QUIZ -->
+      <section class="view" id="view-quiz">
+        <div class="card">
+          <h3>✅ Quiz Generation</h3>
+          <input id="quizTopic" placeholder="Topic or paste notes (e.g. Machine Learning)" value="Machine Learning" />
+          <div class="row">
+            <select id="quizType"><option>MCQ</option><option>True/False</option></select>
+            <select id="quizCount"><option value="3">3 Questions</option><option value="5" selected>5 Questions</option><option value="10">10 Questions</option></select>
+          </div>
+          <button class="btn full" id="quizBtn">Generate Quiz</button>
+          <div class="result" id="quizOut"><div class="body">Your quiz will appear here. Click an option to check your answer.</div></div>
+        </div>
+      </section>
+
+      <!-- CONCEPT -->
+      <section class="view" id="view-concept">
+        <div class="card">
+          <h3>💡 Concept Explanation</h3>
+          <div class="row">
+            <input id="conceptInput" value="What is Cloud Computing?" />
+            <button class="btn" id="explainBtn">Explain</button>
+          </div>
+          <div class="result" id="explainOut"><b>✨ Simple Explanation:</b><div class="body">The explanation will appear here.</div></div>
+        </div>
+      </section>
+
+      <!-- PLAN -->
+      <section class="view" id="view-plan">
+        <div class="card">
+          <h3>🗓️ Study Plan Generator</h3>
+          <div class="plan-wrap">
+            <div>
+              <input id="planSubject" value="Cloud Computing" />
+              <select id="planDays"><option value="3">3 Days</option><option value="5">5 Days</option><option value="7" selected>7 Days</option><option value="14">14 Days</option><option value="30">30 Days</option></select>
+              <button class="btn full" id="planBtn">Create Study Plan</button>
+            </div>
+            <div class="result green" id="planOut"><b>✔ Your Personalized Plan:</b><div class="body">Your plan will appear here.</div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CHAT -->
+      <section class="view" id="view-chat">
+        <div class="card">
+          <h3>💬 AI Chat Assistant</h3>
+          <div class="chatbox" id="chatBox">
+            <div class="msg bot"><span class="av">🤖</span><div class="bubble">Hi! Ask me any academic question.</div></div>
+          </div>
+          <div class="row">
+            <input id="chatInput" placeholder="Ask anything..." />
+            <button class="btn send" id="chatBtn">➤</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- HISTORY -->
+      <section class="view" id="view-history">
+        <div class="card">
+          <h3>🕘 My Activity History</h3>
+          <select id="histFilter">
+            <option value="">All activities</option>
+            <option>Summary</option><option>Quiz</option><option>Concept</option><option>Study Plan</option><option>Chat</option>
+          </select>
+          <div id="histList"></div>
+        </div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section class="view" id="view-settings">
+        <div class="card">
+          <h3>⚙️ Settings</h3>
+          <p class="set-row"><b>Name:</b> <span id="setName"></span></p>
+          <p class="set-row"><b>Email:</b> <span id="setEmail"></span></p>
+          <p class="set-row"><b>Member since:</b> <span id="setSince"></span></p>
+          <div class="row" style="margin-top:14px">
+            <button class="btn" id="clearHistBtn">Clear My History</button>
+            <button class="btn" id="logoutBtn2">Logout</button>
+          </div>
+          <div id="setMsg" class="set-row"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
