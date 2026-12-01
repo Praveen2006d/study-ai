@@ -1,6 +1,7 @@
 require("dotenv").config();
 const dns = require("dns");
 dns.setServers(["8.8.8.8", "1.1.1.1"]);
+
 const express = require("express");
 const multer = require("multer");
 const pdf = require("pdf-parse");
@@ -16,7 +17,17 @@ const upload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: 10 * 1024 * 1024 },
 });
-const GROQ_MODEL = process.env.GROQ_MODEL || "llama-3.3-70b-versatile";
+
+// Groq tries these models in order, so one retired model never breaks the app
+const GROQ_MODELS = [
+  ...new Set(
+    [
+      process.env.GROQ_MODEL,
+      "openai/gpt-oss-20b",
+      "llama-3.1-8b-instant",
+    ].filter(Boolean),
+  ),
+];
 const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-2.5-flash";
 
 /* ================= MongoDB ================= */
@@ -100,19 +111,29 @@ async function callGroq(messages, { json, system }) {
       content: m.text,
     }),
   );
-  const body = { model: GROQ_MODEL, messages: msgs, temperature: 0.6 };
-  if (json) body.response_format = { type: "json_object" };
-  const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${process.env.GROQ_API_KEY}`,
-    },
-    body: JSON.stringify(body),
-  });
-  const data = await r.json();
-  if (!r.ok) throw new Error(data.error?.message || "Groq API error");
-  return data.choices?.[0]?.message?.content || "";
+
+  let lastErr;
+  for (const model of GROQ_MODELS) {
+    try {
+      const body = { model, messages: msgs, temperature: 0.6 };
+      if (json) body.response_format = { type: "json_object" };
+      const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${process.env.GROQ_API_KEY}`,
+        },
+        body: JSON.stringify(body),
+      });
+      const data = await r.json();
+      if (!r.ok) throw new Error(data.error?.message || "Groq API error");
+      return data.choices?.[0]?.message?.content || "";
+    } catch (e) {
+      lastErr = e;
+      console.warn(`Groq model ${model} failed:`, e.message);
+    }
+  }
+  throw lastErr;
 }
 
 async function callGemini(messages, { json, system }) {
