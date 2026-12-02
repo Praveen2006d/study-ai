@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>StudyAI - AI-Powered Study Assistant</title>
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css?v=4" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
@@ -116,7 +116,7 @@
     <main>
       <div class="user">👤 <span id="userName"></span></div>
 
-      <!-- HOME -->
+      <!-- HOME / DASHBOARD -->
       <section class="view active" id="view-home">
         <div class="hero">
           <div>
@@ -126,12 +126,37 @@
           <div class="robot">🤖</div>
           <div class="tagline">Your Personal<br>Study Buddy!</div>
         </div>
-        <div class="tiles">
-          <a href="#" data-view="notes" class="tile t-blue">📄<span>Notes<br>Summarization</span></a>
-          <a href="#" data-view="quiz" class="tile t-purple">✅<span>Quiz<br>Generation</span></a>
-          <a href="#" data-view="concept" class="tile t-orange">💡<span>Concept<br>Explanation</span></a>
-          <a href="#" data-view="plan" class="tile t-teal">🗓️<span>Study Plan<br>Generator</span></a>
-          <a href="#" data-view="chat" class="tile t-lav">💬<span>AI Chat<br>Assistant</span></a>
+
+        <!-- stat cards -->
+        <div class="stats">
+          <div class="stat"><div class="stat-ic s-blue">📄</div><div><b id="stNotes">0</b><small>Total Notes</small></div></div>
+          <div class="stat"><div class="stat-ic s-green">✅</div><div><b id="stQuiz">0</b><small>Quizzes Taken · <span id="stAvg">0% avg</span></small></div></div>
+          <div class="stat"><div class="stat-ic s-purple">⏱️</div><div><b id="stHours">0.0</b><small>Study Hours (est.)</small></div></div>
+          <div class="stat"><div class="stat-ic s-orange">🔥</div><div><b id="stStreak">0 days</b><small>Study Streak</small></div></div>
+        </div>
+
+        <!-- quick actions -->
+        <div class="card qa-card">
+          <h3>Quick Actions</h3>
+          <div class="tiles">
+            <a href="#" data-view="notes" class="tile t-blue">📄<span>Notes<br>Summarization</span></a>
+            <a href="#" data-view="quiz" class="tile t-purple">✅<span>Quiz<br>Generation</span></a>
+            <a href="#" data-view="concept" class="tile t-orange">💡<span>Concept<br>Explanation</span></a>
+            <a href="#" data-view="plan" class="tile t-teal">🗓️<span>Study Plan<br>Generator</span></a>
+            <a href="#" data-view="chat" class="tile t-lav">💬<span>AI Chat<br>Assistant</span></a>
+          </div>
+        </div>
+
+        <!-- activity + tasks -->
+        <div class="dash-grid">
+          <div class="card">
+            <h3>Weekly Study Activity</h3>
+            <div class="chart" id="weekChart"></div>
+          </div>
+          <div class="card">
+            <div class="h-head"><h3>Upcoming Tasks</h3><a href="#" data-view="plan" class="viewall">View all</a></div>
+            <div id="taskList"></div>
+          </div>
         </div>
       </section>
 
@@ -234,6 +259,6 @@
     </main>
   </div>
 
-  <script src="app.js"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>

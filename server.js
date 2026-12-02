@@ -11,7 +11,13 @@ const { MongoClient } = require("mongodb");
 
 const app = express();
 app.use(express.json({ limit: "2mb" }));
-app.use(express.static(path.join(__dirname, "public")));
+app.use(
+  express.static(path.join(__dirname, "public"), {
+    etag: false,
+    lastModified: false,
+    setHeaders: (res) => res.setHeader("Cache-Control", "no-store"),
+  }),
+);
 
 const upload = multer({
   storage: multer.memoryStorage(),
@@ -31,7 +37,7 @@ const GROQ_MODELS = [
 const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-2.5-flash";
 
 /* ================= MongoDB ================= */
-let users, sessions, history;
+let users, sessions, history, quizResults;
 async function connectDB() {
   if (!process.env.MONGODB_URI)
     throw new Error("MONGODB_URI is missing. Add it to your .env file.");
@@ -41,6 +47,7 @@ async function connectDB() {
   users = db.collection("users");
   sessions = db.collection("sessions");
   history = db.collection("history");
+  quizResults = db.collection("quizResults");
   await users.createIndex({ email: 1 }, { unique: true });
   await sessions.createIndex({ token: 1 }, { unique: true });
   await sessions.createIndex(
@@ -48,6 +55,7 @@ async function connectDB() {
     { expireAfterSeconds: 60 * 60 * 24 * 30 },
   ); // sessions last 30 days
   await history.createIndex({ userId: 1, time: -1 });
+  await quizResults.createIndex({ userId: 1, time: -1 });
   console.log("MongoDB connected");
 }
 
@@ -288,7 +296,7 @@ app.post(
   }),
 );
 
-/* ================= History routes ================= */
+/* ================= History + dashboard routes ================= */
 app.get(
   "/api/history",
   auth,
@@ -307,7 +315,39 @@ app.delete(
   auth,
   route(async (req) => {
     await history.deleteMany({ userId: req.user.id });
+    await quizResults.deleteMany({ userId: req.user.id });
     return { ok: true };
+  }),
+);
+
+app.post(
+  "/api/quiz-result",
+  auth,
+  route(async (req) => {
+    const correct = Number(req.body.correct),
+      total = Number(req.body.total);
+    if (!(total > 0 && total <= 50) || !(correct >= 0) || correct > total)
+      throw fail("Invalid quiz result.");
+    await quizResults.insertOne({
+      userId: req.user.id,
+      correct,
+      total,
+      time: new Date().toISOString(),
+    });
+    return { ok: true };
+  }),
+);
+
+app.get(
+  "/api/quiz-results",
+  auth,
+  route(async (req) => {
+    const items = await quizResults
+      .find({ userId: req.user.id }, { projection: { _id: 0 } })
+      .sort({ time: -1 })
+      .limit(200)
+      .toArray();
+    return { items };
   }),
 );
 

@@ -77,6 +77,7 @@ function showView(name) {
     .querySelectorAll("nav a[data-view]")
     .forEach((a) => a.classList.toggle("active", a.dataset.view === name));
   window.scrollTo(0, 0);
+  if (name === "home") loadDashboard();
   if (name === "history") loadHistory();
   if (name === "settings") fillSettings();
 }
@@ -229,6 +230,123 @@ async function initGoogle() {
   } catch {}
 }
 
+/* ---------------- Dashboard (Home) ---------------- */
+const DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const MINUTES = { Summary: 5, Quiz: 8, Concept: 3, "Study Plan": 4, Chat: 2 }; // estimated study minutes per activity
+const dayKey = (d) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+
+async function loadDashboard() {
+  let hist = [],
+    quiz = [];
+  try {
+    const [h, q] = await Promise.all([
+      api("/api/history", null, "GET"),
+      api("/api/quiz-results", null, "GET"),
+    ]);
+    hist = h.items;
+    quiz = q.items;
+  } catch {}
+  renderDashboard(hist, quiz);
+}
+
+function renderDashboard(hist, quiz) {
+  /* stat cards */
+  $("stNotes").textContent = hist.filter((h) => h.type === "Summary").length;
+  $("stQuiz").textContent = quiz.length;
+  const totalCorrect = quiz.reduce((s, r) => s + r.correct, 0);
+  const totalQs = quiz.reduce((s, r) => s + r.total, 0);
+  $("stAvg").textContent =
+    (totalQs ? Math.round((totalCorrect / totalQs) * 100) : 0) + "% avg";
+  const mins = hist.reduce((s, h) => s + (MINUTES[h.type] || 0), 0);
+  $("stHours").textContent = (mins / 60).toFixed(1);
+
+  /* activity per day + streak */
+  const counts = {};
+  hist.forEach((h) => {
+    const k = dayKey(new Date(h.time));
+    counts[k] = (counts[k] || 0) + 1;
+  });
+  const active = new Set([
+    ...Object.keys(counts),
+    ...quiz.map((r) => dayKey(new Date(r.time))),
+  ]);
+  let streak = 0;
+  const d = new Date();
+  if (!active.has(dayKey(d))) d.setDate(d.getDate() - 1); // today not studied yet: streak continues from yesterday
+  while (active.has(dayKey(d))) {
+    streak++;
+    d.setDate(d.getDate() - 1);
+  }
+  $("stStreak").textContent = streak + (streak === 1 ? " day" : " days");
+
+  /* weekly chart (last 7 days) */
+  const days = [];
+  for (let i = 6; i >= 0; i--) {
+    const x = new Date();
+    x.setDate(x.getDate() - i);
+    days.push(x);
+  }
+  const vals = days.map((x) => counts[dayKey(x)] || 0);
+  const max = Math.max(...vals, 1);
+  $("weekChart").innerHTML = days
+    .map(
+      (x, i) =>
+        `<div class="bar-col"><span class="bar-val">${vals[i] || ""}</span>` +
+        `<div class="bar" style="height:${Math.max(3, Math.round((vals[i] / max) * 140))}px"></div>` +
+        `<span class="bar-lab">${DAY_NAMES[x.getDay()]}</span></div>`,
+    )
+    .join("");
+
+  /* upcoming tasks from the latest study plan */
+  const box = $("taskList");
+  const plan = hist.find((h) => h.type === "Study Plan"); // history is sorted newest first
+  if (!plan) {
+    box.innerHTML =
+      '<div class="empty">No upcoming tasks. Create a study plan to get started.</div>';
+    return;
+  }
+  const start = new Date(plan.time);
+  start.setHours(0, 0, 0, 0);
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const tasks = [];
+  plan.output.split("\n").forEach((line) => {
+    const m = line
+      .replace(/\*\*/g, "")
+      .match(/^\s*(?:[-*]\s*)?Day\s*(\d+)\s*[:\-–]\s*(.+)$/i);
+    if (m) {
+      const due = new Date(start);
+      due.setDate(start.getDate() + Number(m[1]) - 1);
+      tasks.push({ n: Number(m[1]), due, text: m[2].trim() });
+    }
+  });
+  const upcoming = tasks
+    .filter((t) => t.due >= today)
+    .sort((a, b) => a.due - b.due)
+    .slice(0, 5);
+  if (!upcoming.length) {
+    box.innerHTML = tasks.length
+      ? '<div class="empty">🎉 Your study plan is complete. Create a new plan to continue.</div>'
+      : '<div class="empty">No upcoming tasks. Create a study plan to get started.</div>';
+    return;
+  }
+  const label = (due) => {
+    const diff = Math.round((due - today) / 86400000);
+    return diff === 0
+      ? "Today"
+      : diff === 1
+        ? "Tomorrow"
+        : due.toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+  };
+  box.innerHTML = upcoming
+    .map(
+      (t) =>
+        `<div class="task"><div class="task-date">${label(t.due)}</div>` +
+        `<div class="task-title">${esc(t.text)}<small>Day ${t.n} · ${esc(plan.input)}</small></div></div>`,
+    )
+    .join("");
+}
+
 /* ---------------- 1. Notes summarization ---------------- */
 $("fileInput").addEventListener("change", async (e) => {
   const file = e.target.files[0];
@@ -262,7 +380,18 @@ $("copyBtn").onclick = () =>
     $("summaryOut").querySelector(".body").innerText,
   );
 
-/* ---------------- 2. Quiz ---------------- */
+/* ---------------- 2. Quiz (scores feed the dashboard) ---------------- */
+async function finishQuiz(box, correct, total) {
+  const pct = Math.round((correct / total) * 100);
+  const s = document.createElement("div");
+  s.className = "score";
+  s.textContent = `🎉 Score: ${correct}/${total} (${pct}%)`;
+  box.appendChild(s);
+  try {
+    await api("/api/quiz-result", { correct, total });
+  } catch {}
+}
+
 $("quizBtn").onclick = (e) =>
   run(e.target, "quizOut", async () => {
     const { questions } = await api("/api/quiz", {
@@ -272,7 +401,10 @@ $("quizBtn").onclick = (e) =>
     });
     const box = $("quizOut").querySelector(".body");
     box.innerHTML = "";
+    let answered = 0,
+      correct = 0;
     questions.forEach((q, i) => {
+      const ans = Number(q.answer) || 0;
       const div = document.createElement("div");
       div.className = "q";
       div.innerHTML = `<b>Q${i + 1}. ${esc(q.question)}</b>`;
@@ -284,13 +416,17 @@ $("quizBtn").onclick = (e) =>
         opt.onclick = () => {
           if (done) return;
           done = true;
-          opt.classList.add(j === q.answer ? "correct" : "wrong");
-          if (j !== q.answer)
-            div.querySelectorAll(".opt")[q.answer].classList.add("correct");
+          answered++;
+          if (j === ans) correct++;
+          opt.classList.add(j === ans ? "correct" : "wrong");
+          const right = div.querySelectorAll(".opt")[ans];
+          if (j !== ans && right) right.classList.add("correct");
           const ex = document.createElement("div");
           ex.className = "exp";
           ex.textContent = "💡 " + (q.explanation || "");
           div.appendChild(ex);
+          if (answered === questions.length)
+            finishQuiz(box, correct, questions.length);
         };
         div.appendChild(opt);
       });
@@ -393,7 +529,7 @@ function fillSettings() {
   $("setMsg").textContent = "";
 }
 $("clearHistBtn").onclick = async () => {
-  if (!confirm("Delete all your saved history?")) return;
+  if (!confirm("Delete all your saved history and dashboard stats?")) return;
   try {
     await api("/api/history", null, "DELETE");
     $("setMsg").textContent = "✔ History cleared.";
