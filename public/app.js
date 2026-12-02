@@ -173,6 +173,7 @@ function logoutLocal() {
   currentUser = null;
   localStorage.removeItem("studyai_token");
   sessionStorage.removeItem("studyai_token");
+  setMenu(false);
   $("appShell").classList.add("hidden");
   $("authScreen").classList.remove("hidden");
   $("authPass").value = "";
@@ -400,6 +401,17 @@ $("clearHistBtn").onclick = async () => {
     $("setMsg").textContent = "⚠ " + e.message;
   }
 };
+
+/* ---------------- Mobile menu ---------------- */
+function setMenu(open) {
+  document.body.classList.toggle("menu-open", open);
+}
+$("menuBtn").onclick = () =>
+  setMenu(!document.body.classList.contains("menu-open"));
+$("overlay").onclick = () => setMenu(false);
+document
+  .querySelectorAll(".sidebar a")
+  .forEach((a) => a.addEventListener("click", () => setMenu(false)));
 
 /* ---------------- Start ---------------- */
 (async function init() {

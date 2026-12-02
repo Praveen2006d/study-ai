@@ -1,9 +1,10 @@
 *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',Arial,sans-serif}
-html{scroll-behavior:smooth}
-body{background:#f3f1fb;color:#1f1d3a;min-height:100vh}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{background:#f3f1fb;color:#1f1d3a;min-height:100vh;overflow-x:hidden}
 :root{--p:#4b34c9;--pl:#ece8fb}
 .hidden{display:none!important}
 #appShell{display:flex;min-height:100vh}
+.topbar,.overlay{display:none}
 
 /* ================= LOGIN PAGE ================= */
 .lg-page{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;
@@ -96,7 +97,7 @@ textarea{resize:vertical}
 .plan-wrap{display:grid;grid-template-columns:260px 1fr;gap:16px}
 .chatbox{height:380px;overflow:auto;display:flex;flex-direction:column;gap:10px;margin-bottom:10px;padding:4px}
 .msg{display:flex;gap:8px;align-items:flex-start}.msg.user{justify-content:flex-end}
-.bubble{background:#ebe7fb;padding:10px 14px;border-radius:14px;font-size:14.5px;max-width:80%;line-height:1.45}
+.bubble{background:#ebe7fb;padding:10px 14px;border-radius:14px;font-size:14.5px;max-width:80%;line-height:1.45;word-break:break-word}
 .msg.user .bubble{background:#ddd6fa}.av{font-size:26px}
 
 /* history */
@@ -108,7 +109,74 @@ textarea{resize:vertical}
 .badge{display:inline-block;background:var(--p);color:#fff;border-radius:6px;padding:2px 9px;font-size:12px;margin-right:8px}
 .set-row{margin:8px 0;font-size:15px}
 
-/* responsive */
-@media(max-width:1100px){.tiles{grid-template-columns:repeat(2,1fr)}.hero h2{font-size:34px}.robot{display:none}}
-@media(max-width:900px){.lg-panel{grid-template-columns:1fr;padding:20px}.lg-art{display:none}}
-@media(max-width:700px){.sidebar{display:none}.plan-wrap{grid-template-columns:1fr}}
+/* ================= TABLET ================= */
+@media(max-width:1100px){
+  .tiles{grid-template-columns:repeat(3,1fr)}
+  .hero h2{font-size:36px}
+  .robot{display:none}
+}
+
+/* ================= MOBILE & SMALL TABLET (menu becomes a slide-in drawer) ================= */
+@media(max-width:900px){
+  #appShell{display:block}
+
+  /* top bar with the menu button */
+  .topbar{display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:80;
+    padding:10px 14px;background:linear-gradient(90deg,#1c1a3d,#25225a);color:#fff;font-size:20px;font-weight:700}
+  .topbar b{color:#8f7bff}
+  #menuBtn{background:#ffffff1f;color:#fff;border:none;border-radius:10px;width:44px;height:44px;font-size:24px;cursor:pointer}
+
+  /* sidebar slides in from the left */
+  .sidebar{position:fixed;top:0;left:0;height:100%;height:100dvh;width:270px;max-width:82vw;z-index:100;
+    transform:translateX(-100%);transition:transform .25s ease;padding:20px 14px;box-shadow:6px 0 24px #0005}
+  body.menu-open .sidebar{transform:translateX(0)}
+  .overlay{position:fixed;inset:0;background:#0007;z-index:90}
+  body.menu-open .overlay{display:block}
+  body.menu-open{overflow:hidden}
+  nav a{padding:14px 16px;font-size:16px}       /* bigger touch targets */
+
+  main{padding:14px 14px 28px}
+  .user{display:none}                            /* name hidden to save space */
+  .view .card{max-width:100%}
+
+  .hero{padding:24px 20px;min-height:0;border-radius:16px}
+  .hero h2{font-size:30px}
+  .hero p{font-size:15px;margin-top:10px}
+  .tagline{display:none}
+
+  .tiles{grid-template-columns:repeat(2,1fr);gap:10px}
+  .tile{flex-direction:column;align-items:flex-start;gap:6px;padding:16px 14px;font-size:30px}
+  .tile span{font-size:14px}
+
+  .card{padding:16px;border-radius:12px}
+  .card h3{font-size:18px}
+
+  input,select,textarea{font-size:16px;padding:13px 12px}   /* 16px stops iPhone auto-zoom */
+  .row{flex-wrap:wrap}
+  .row>*{flex:1 1 150px}
+  .row .btn.send{flex:0 0 54px}
+  #chatInput{flex:1 1 0;min-width:0}
+  .btn{padding:13px 22px}
+  .plan-wrap{grid-template-columns:1fr}
+  .chatbox{height:55vh;height:55dvh;min-height:260px}
+  .bubble{max-width:88%;font-size:15px}
+  .result{max-height:none}
+
+  /* login page */
+  .lg-page{padding:14px;align-items:flex-start}
+  .lg-panel{grid-template-columns:1fr;padding:12px;border-radius:12px;box-shadow:0 14px 40px #3b1d8a55}
+  .lg-art{display:none}
+  .lg-card{padding:22px 16px;box-shadow:none}
+  .lg-card input{font-size:16px}
+}
+
+/* ================= SMALL PHONES ================= */
+@media(max-width:480px){
+  main{padding:12px 10px 24px}
+  .hero h2{font-size:26px}
+  .tiles{grid-template-columns:1fr}
+  .tile{flex-direction:row;align-items:center;font-size:30px}
+  .tile span{font-size:15px}
+  .lg-social{flex-direction:column}
+  .gwrap{flex:none;width:100%}
+}
